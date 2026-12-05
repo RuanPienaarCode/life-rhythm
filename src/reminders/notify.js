@@ -18,8 +18,9 @@ const toMin = hm => {
 /* Derived, not remembered: the key is built from the reminder itself, so it
    needs no storage of its own, and it rolls over at midnight so a
    still-overdue reminder speaks once more tomorrow. The set of keys already
-   spoken lives in memory only (src/main.js), so after a relaunch a reminder
-   that is still due is told again — on purpose, so a restart never hides it. */
+   spoken lives in memory only (src/reminders/host.js). On a relaunch the
+   start-up check fills it quietly, with no notice — what is already due shows
+   on the ribbon badge instead. */
 const keyFor = (item, today) => `${today}|${item.due || ''}|${item.time || ''}|${item.title}`;
 
 function pending(items, opts) {

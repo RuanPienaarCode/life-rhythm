@@ -61,7 +61,10 @@ function attachReminders(plugin) {
       b.textContent = n > 99 ? '99+' : String(n);
       rib.appendChild(b);
     },
-    async tick() {
+    /* quiet: the start-up check — what is already due when Obsidian opens
+       is marked as told without a notice (the badge shows it); only what
+       falls due afterwards speaks. */
+    async tick(quiet) {
       let items = [];
       try { items = (await host.store.load()).items; } catch (e) { return; }
       const today = D.todayISO();
@@ -73,6 +76,7 @@ function attachReminders(plugin) {
       });
       if (!due.length) return;
       for (const i of due) host._fired.add(N.keyFor(i, today));
+      if (quiet) return;
       new Notice(`Rhythm — ${N.message(due)}`, 12000);
     },
     async exportICS() { return host.store.exportICS(); },
@@ -135,7 +139,7 @@ function attachReminders(plugin) {
 
   /* One timer for the whole plugin — it runs with no view open. */
   plugin.registerInterval(window.setInterval(() => host.tick(), 60000));
-  host._startTimer = window.setTimeout(() => { host._startTimer = null; host.tick(); }, 4000);
+  host._startTimer = window.setTimeout(() => { host._startTimer = null; host.tick(true); }, 4000);
   host.unload = () => {
     if (host._startTimer !== null && host._startTimer !== undefined) window.clearTimeout(host._startTimer);
     host._startTimer = null;

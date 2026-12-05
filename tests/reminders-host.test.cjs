@@ -129,6 +129,25 @@ const settle = () => new Promise(r => setTimeout(r, 5));
     assert.notStrictEqual(board, host.store, 'its own instance');
   }
 
+  /* opening Obsidian: the start-up check is quiet — what is already due is
+     marked as told with no notice; what falls due afterwards still speaks */
+  {
+    const stub = require('./reminders-_stub.cjs');
+    const today = require('../src/reminders/dates').todayISO();
+    host.settings.allDayAlarmTime = '00:00';
+    await host.store.add({ title: 'Due at launch', due: today, group: 'Home' });
+    const before = stub.notices.length;
+    await host.tick(true);
+    assert.strictEqual(stub.notices.length, before, 'no notice when Obsidian opens');
+    assert.ok([...host._fired].some(k => k.endsWith('|Due at launch')), 'but it counts as told');
+    await host.tick();
+    assert.strictEqual(stub.notices.length, before, 'and the next minute stays quiet about it');
+    await host.store.add({ title: 'Due later', due: today, group: 'Home' });
+    await host.tick();
+    assert.strictEqual(stub.notices.length, before + 1, 'a reminder that falls due afterwards speaks');
+    assert.ok(stub.notices[before].includes('Due later') && !stub.notices[before].includes('Due at launch'));
+  }
+
   /* start-up timer */
   assert.ok(host._startTimer, 'the start-up timer id is kept');
   const id = host._startTimer;

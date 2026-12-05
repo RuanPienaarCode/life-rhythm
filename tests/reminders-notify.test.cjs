@@ -26,7 +26,7 @@ assert.ok(!N.pending(items, opts('09:20')).some(i => i.title === 'Ticked'), 'a t
 assert.ok(!N.pending(items, opts('09:20')).some(i => i.title === 'Tomorrow'), 'tomorrow is not today');
 
 /* Said once is said. The key is derived from the reminder, not stored; the
-   fired set lives in memory, so a relaunch tells again (on purpose). */
+   fired set lives in memory; the host fills it quietly at start-up. */
 const keys = N.pending(items, opts('09:20')).map(i => N.keyFor(i, '2026-09-13'));
 assert.deepStrictEqual(N.pending(items, opts('09:30', keys)).map(i => i.title), []);
 assert.strictEqual(N.keyFor(items[0], '2026-09-13'), N.keyFor(items[0], '2026-09-13'));
